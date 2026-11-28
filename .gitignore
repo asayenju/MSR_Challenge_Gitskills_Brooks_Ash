@@ -5,3 +5,7 @@ data/nbr.npy
 data/sim.npy
 data/selected200.parquet
 .env
+
+# OS / Python junk
+.DS_Store
+__pycache__/

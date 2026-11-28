@@ -82,7 +82,7 @@ The 200 skills come from 146 repos.
 - `scripts/step2_neighbors.py`: sample 100K and compute TF-IDF neighbours.
 - `scripts/step3_select.py`: build the five groups and write the selection.
 - `scripts/run_opencode.py GROUP N OUT.csv`: run a group's golden requests on opencode (set `OPENCODE_MODEL`, and `OPENROUTER_API_KEY` for OpenRouter models). `notebooks/run_opencode.ipynb` is the same runner in a notebook.
-- `scripts/run_codex.py GROUP N OUT.csv [--limit K] [--retry-errors] [--workers W]`: the same run on Codex CLI (set `CODEX_MODEL` and `CODEX_EFFORT`; defaults `gpt-5.6-terra`, `medium`). If the account hits its usage limit, it stops and marks the remaining trials `error`, so `--retry-errors` resumes the run.
+- `scripts/run_codex.py GROUP N OUT.csv [--limit K] [--retry-errors] [--workers W]`: the same run on Codex CLI (set `CODEX_MODEL` and `CODEX_EFFORT`; defaults `gpt-5.6-terra`, `medium`). If the account hits its usage limit, it stops and marks the remaining trials `error`, so `--retry-errors` resumes the run. `notebooks/run_codex.ipynb` is the same runner in a notebook. It saves each trial as it finishes, resumes from the CSV, and writes a Codex vs. Qwen table to `results/summary_codex_vs_qwen.csv`.
 - `scripts/metrics.py RESULTS.csv`: pass@k and pass^k from a results file.
 - `results/A_qwen.csv`, `B_qwen.csv`, `C_qwen.csv`, `results/A_codex.csv`, `B_codex.csv`, `C_codex.csv`: per-trial results.
 
