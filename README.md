@@ -82,36 +82,71 @@ The 200 skills come from 146 repos.
 - `scripts/step2_neighbors.py`: sample 100K and compute TF-IDF neighbours.
 - `scripts/step3_select.py`: build the five groups and write the selection.
 - `scripts/run_opencode.py GROUP N OUT.csv`: run a group's golden requests on opencode (set `OPENCODE_MODEL`, and `OPENROUTER_API_KEY` for OpenRouter models). `notebooks/run_opencode.ipynb` is the same runner in a notebook.
+- `scripts/run_codex.py GROUP N OUT.csv [--limit K] [--retry-errors] [--workers W]`: the same run on Codex CLI (set `CODEX_MODEL` and `CODEX_EFFORT`; defaults `gpt-5.6-terra`, `medium`). If the account hits its usage limit, it stops and marks the remaining trials `error`, so `--retry-errors` resumes the run.
 - `scripts/metrics.py RESULTS.csv`: pass@k and pass^k from a results file.
-- `results/A_qwen.csv`, `B_qwen.csv`, `C_qwen.csv`: per-trial results.
+- `results/A_qwen.csv`, `B_qwen.csv`, `C_qwen.csv`, `results/A_codex.csv`, `B_codex.csv`, `C_codex.csv`: per-trial results.
 
 The scripts read and write under `data/` relative to the working directory and need `duckdb`, `pandas`, `pyarrow` and `scikit-learn`. Step 1 writes `skills_clean.parquet`, which step 2 expects at `data/skills_clean.parquet`. Descriptions in the CSV come from public repositories and stay under each repo's license.
 
 ## Phase 2: first agent runs (groups A, B, C)
 
-**These are pilot numbers, not findings.** The golden requests are unvalidated drafts written by one model (Claude), and each result comes from one cheap model run once per setting.
+**These are pilot numbers, not findings.** The golden requests are unvalidated drafts written by one model (Claude), and each result comes from one run per agent and setting.
 
 ### Setup
 
-- **Agent:** [opencode](https://opencode.ai) with `qwen3-coder-next` (via OpenRouter, paid) on groups A, B and C. Codex was the planned agent (see `results/codex_spike.md`), but the account hit its usage limit, which resets on Nov 24, 2026. A Claude agent was ruled out because Claude drafted the requests.
-- **Install:** for each cluster, its 4 skills are written to `.opencode/skills/<name>/SKILL.md` in a fresh git repo, with the real name and description and a stub body.
-- **Trials:** 3 per request (48 requests per group, 144 trials per group and model).
-- **Scoring:** the first `skill` tool call in opencode's event stream is the chosen skill. A trial is `correct` (gold or acceptable skill), `wrong` (another skill), `no_skill` (the agent never loaded a skill) or `error` (timeout or crash; counted as a failure).
+- **Agents:**
+  - [Codex CLI](https://github.com/openai/codex) 0.165 with `gpt-5.6-terra`, reasoning effort `medium`, read-only sandbox, ephemeral sessions (run on 2026-11-28).
+  - [opencode](https://opencode.ai) with `qwen3-coder-next` (via OpenRouter, paid).
+  - A Claude agent was ruled out because Claude drafted the requests.
+- **Install:** for each cluster, its 4 skills are written to a fresh git repo, with the real name and description and a stub body. Codex reads them from `.agents/skills/<name>/SKILL.md` and opencode from `.opencode/skills/<name>/SKILL.md`.
+- **Trials:** 3 per request (48 requests per group, 144 trials per group and agent).
+- **Scoring:** the first skill the agent loads is the chosen skill. For Codex, that is the first shell command that reads a `skills/<name>/SKILL.md` file (see `results/codex_spike.md`). For opencode, it is the first `skill` tool call. A trial is `correct` (gold or acceptable skill), `wrong` (another skill), `no_skill` (the agent never loaded a skill) or `error` (timeout or crash; counted as a failure).
 
 ### Results
 
-| Group | Model | pass@1 | pass@3 | pass^3 | Correct | No skill | Wrong | Error |
+| Group | Agent / model | pass@1 | pass@3 | pass^3 | Correct | No skill | Wrong | Error |
 |---|---|---|---|---|---|---|---|---|
-| A. Cross-repo rivals | Qwen3 Coder Next | 0.479 | 0.667 | 0.292 | 69 | 65 | 7 | 3 |
-| B. Same-pack siblings | Qwen3 Coder Next | 0.514 | 0.708 | 0.312 | 74 | 66 | 3 | 1 |
-| C. Template families | Qwen3 Coder Next | 0.417 | 0.604 | 0.271 | 60 | 77 | 2 | 5 |
+| A. Cross-repo rivals | Codex / GPT-5.6 Terra | 0.903 | 0.958 | 0.833 | 130 | 3 | 11 | 0 |
+| B. Same-pack siblings | Codex / GPT-5.6 Terra | 0.986 | 1.000 | 0.958 | 142 | 2 | 0 | 0 |
+| C. Template families | Codex / GPT-5.6 Terra | 0.958 | 1.000 | 0.917 | 138 | 3 | 3 | 0 |
+| A. Cross-repo rivals | opencode / Qwen3 Coder Next | 0.479 | 0.667 | 0.292 | 69 | 65 | 7 | 3 |
+| B. Same-pack siblings | opencode / Qwen3 Coder Next | 0.514 | 0.708 | 0.312 | 74 | 66 | 3 | 1 |
+| C. Template families | opencode / Qwen3 Coder Next | 0.417 | 0.604 | 0.271 | 60 | 77 | 2 | 5 |
 
-### Reading the results
+Accuracy when the agent did load a skill (correct / (correct + wrong)):
 
-- **Most failures are skipped skills, not confusion.** `no_skill` is 45-53% of Qwen trials, while wrong picks are 1-5%. When Qwen does load a skill it is right 91% (A), 96% (B) and 97% (C) of the time. Other models may skip less, so this needs a second model to confirm.
+| Group | Codex | Qwen |
+|---|---|---|
+| A | 130/141 = 92% | 69/76 = 91% |
+| B | 142/142 = 100% | 74/77 = 96% |
+| C | 138/141 = 98% | 60/62 = 97% |
+
+The Codex run took about 15M input tokens (mostly cached) and 124K output tokens for 432 trials. Three group A trials timed out on the first pass and were rerun with `--retry-errors`, and all three came back `no_skill`.
+
+### Reading the Codex results
+
+- **Codex almost always loads a skill.** Only 8 of 432 trials skipped, so failures are mostly wrong picks. This makes Codex the better agent for measuring confusion.
+- **Group A shows the rival effect.** All 11 wrong picks in A went to a rival skill in the same cluster:
+  - `wordpress-master` → `find-plugin` (3), `wordpress-app` → `find-plugin` (1) and `wordpress-theme` → `wordpress-master` (1). Cluster A5 was 7/12.
+  - `string-ppi-enrichment` → `lifesciences-proteomics` (2) and `string-database` → `query-stringdb` (1). The STRING rivals also confused Qwen.
+  - `afb-tdd` → `tdd-standard-practice` (2).
+  - `ssl-certificate-checker` → `certificate-monitoring` (1).
+- **The pass@k / pass^k gap now reflects confusion.** In A, pass@3 is 0.958 but pass^3 is 0.833: Codex can usually find the right skill but does not pick it every time when a rival is installed. B and C have much smaller gaps.
+- **B has no confusion.** Siblings from one repo do different jobs, and Codex made no wrong picks. Cluster B7, which Qwen always skipped, was 10/12 on Codex.
+- **C's only wrong picks are one request.** `rag` → `pilot` happened in all 3 trials of a single request, so it is a consistent misreading, not noise. The request should be checked for ambiguity. The 3 skipped trials are all in cluster C4.
+
+### Codex vs. Qwen
+
+- **When either agent loads a skill, they pick about equally well** (91-100%, table above). The large gap in pass@1 comes from Qwen skipping skills in about half its trials.
+- **The comparison is agent + model, not model alone.** Codex and opencode use different system prompts, present skills differently, and load them differently (a shell `sed`/`cat` of the file vs. a `skill` tool call). Running the same model in both harnesses would separate the two.
+- **The groups are best compared within one agent** (A vs. B vs. C on Codex), not across agents.
+
+### Reading the Qwen results
+
+- **Most failures are skipped skills, not confusion.** `no_skill` is 45-53% of Qwen trials, while wrong picks are 1-5%. When Qwen does load a skill it is right 91% (A), 96% (B) and 97% (C) of the time. Codex skipped only 2% of trials with the same stub skills, so the skipping comes from Qwen/opencode, not from the stub bodies.
 - **The pass@k / pass^k gap is mostly skipping too.** The same request is sometimes handled with a skill and sometimes without, so pass@3 is 0.60-0.71 and pass^3 only 0.27-0.31. Under the README's reading, a wide gap signals confusion, but here it mostly reflects an agent that does not reliably reach for a skill.
 
-### Why, by group
+### Why, by group (Qwen)
 
 These are hypotheses from the numbers, not tested explanations.
 
@@ -122,7 +157,8 @@ These are hypotheses from the numbers, not tested explanations.
 ### Caveats
 
 - `no_skill` means the agent never called the skill tool. It may still have answered well from its own knowledge, but it counts as a fail here.
-- Skill bodies are stubs ("reply done"), so the agent has little reason to load a skill once it has read its description. This may inflate skipping.
+- Skill bodies are stubs ("reply done"). Codex rarely skipped with them, but they may still affect Qwen's skipping.
+- The Codex result depends on one model and setting (`gpt-5.6-terra`, effort `medium`).
 - Results vary between runs. Re-running 12 requests changed 2 outcomes (both from `no_skill` to `correct`).
 - Errors are counted as failures, so pass@k is slightly low for groups with many timeouts.
 - Groups D and E have not been run, so there is no baseline error rate yet.
@@ -131,6 +167,7 @@ These are hypotheses from the numbers, not tested explanations.
 
 1. Hand-review the golden requests per group (`docs/golden-review/`) and swap out weak clusters, then rerun.
 2. Run groups D (fork-variant control) and E (isolated controls) for a baseline.
-3. Rerun on Codex once the usage limit resets, and on a second non-Claude model, so the result does not depend on one agent.
-4. Test whether non-stub skill bodies, or asking the agent to name the skill it would use, change the skipping rate.
-5. Reduce cost per run (the Qwen runs cost roughly $0.6-0.7 per 144 trials).
+3. Run groups D and E on Codex, and check the `rag` → `pilot` request in group C.
+4. Run one model in both harnesses (for example Qwen in Codex, or a GPT model in opencode) to separate the model effect from the harness effect.
+5. Test whether non-stub skill bodies, or asking the agent to name the skill it would use, change the skipping rate.
+6. Reduce cost per run (the Qwen runs cost roughly $0.6-0.7 per 144 trials).
