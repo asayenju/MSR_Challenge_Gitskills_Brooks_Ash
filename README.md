@@ -178,13 +178,10 @@ These are hypotheses from the numbers, not tested explanations.
 - The Codex result depends on one model and setting (`gpt-5.6-terra`, effort `medium`).
 - Results vary between runs. Re-running 12 requests changed 2 outcomes (both from `no_skill` to `correct`).
 - Errors are counted as failures, so pass@k is slightly low for groups with many timeouts.
-- Groups D and E have not been run, so there is no baseline error rate yet.
 
 ## Next steps
 
 1. Hand-review the golden requests per group (`docs/golden-review/`) and swap out weak clusters, then rerun.
-2. Run groups D (fork-variant control) and E (isolated controls) for a baseline.
-3. Run groups D and E on Codex, and check the `rag` → `pilot` request in group C.
-4. Run one model in both harnesses (for example Qwen in Codex, or a GPT model in opencode) to separate the model effect from the harness effect.
-5. Test whether non-stub skill bodies, or asking the agent to name the skill it would use, change the skipping rate.
-6. Reduce cost per run (the Qwen runs cost roughly $0.6-0.7 per 144 trials).
+2. Run one model in both harnesses (for example Qwen in Codex, or a GPT model in opencode) to separate the model effect from the harness effect.
+3. Test whether non-stub skill bodies, or asking the agent to name the skill it would use, change the skipping rate.
+4. Reduce cost per run (the Qwen runs cost roughly $0.6-0.7 per 144 trials).
