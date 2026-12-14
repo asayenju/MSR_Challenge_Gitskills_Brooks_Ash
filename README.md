@@ -109,9 +109,9 @@ The scripts read and write under `data/` relative to the working directory and n
 | A. Cross-repo rivals | Codex / GPT-5.6 Terra | 0.903 [0.826, 0.972] | 0.958 | 0.833 | 130 | 3 | 11 | 0 |
 | B. Same-pack siblings | Codex / GPT-5.6 Terra | 0.986 [0.958, 1.000] | 1.000 | 0.958 | 142 | 2 | 0 | 0 |
 | C. Template families | Codex / GPT-5.6 Terra | 0.958 [0.917, 1.000] | 1.000 | 0.917 | 138 | 3 | 3 | 0 |
-| A. Cross-repo rivals | opencode / Qwen3 Coder Next | 0.479 [0.326, 0.646] | 0.667 | 0.292 | 69 | 65 | 7 | 3 |
-| B. Same-pack siblings | opencode / Qwen3 Coder Next | 0.514 [0.347, 0.660] | 0.708 | 0.312 | 74 | 66 | 3 | 1 |
-| C. Template families | opencode / Qwen3 Coder Next | 0.417 [0.250, 0.597] | 0.604 | 0.271 | 60 | 77 | 2 | 5 |
+| A. Cross-repo rivals | opencode / Qwen3 Coder Next | 0.479 [0.319, 0.646] | 0.667 | 0.292 | 69 | 65 | 7 | 3 |
+| B. Same-pack siblings | opencode / Qwen3 Coder Next | 0.514 [0.340, 0.674] | 0.708 | 0.312 | 74 | 66 | 3 | 1 |
+| C. Template families | opencode / Qwen3 Coder Next | 0.417 [0.236, 0.597] | 0.604 | 0.271 | 60 | 77 | 2 | 5 |
 
 Accuracy when the agent did load a skill (correct / (correct + wrong)):
 
