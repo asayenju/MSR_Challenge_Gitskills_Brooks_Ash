@@ -136,7 +136,7 @@ Each row corresponds to one results CSV. Run `scripts/metrics.py` on the file be
 
 The Correct / No skill / Wrong / Error counts come from the `outcome` column in each CSV.
 
-**95 % confidence intervals:** <!-- TODO: add bootstrap seed, number of resamples, and percentile rule (e.g. `np.percentile(boot_samples, [2.5, 97.5])`), or link the script / notebook cell that generates them. -->
+**95 % confidence intervals:** bootstrap over tasks (resample with replacement), seed 42, 1000 resamples; 2.5th and 97.5th sorted-sample percentiles. `scripts/metrics.py` prints them alongside each pass@k value.
 
 The Codex run took about 15M input tokens (mostly cached) and 124K output tokens for 432 trials. Three group A trials timed out on the first pass and were rerun with `--retry-errors`, and all three came back `no_skill`.
 
