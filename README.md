@@ -86,7 +86,7 @@ The 200 skills come from 146 repos.
 - `scripts/metrics.py RESULTS.csv`: pass@k and pass^k from a results file.
 - `results/A_qwen.csv`, `B_qwen.csv`, `C_qwen.csv`, `results/A_codex.csv`, `B_codex.csv`, `C_codex.csv`: per-trial results.
 
-The scripts read and write under `data/` relative to the working directory and need `duckdb`, `pandas`, `pyarrow` and `scikit-learn`. Step 1 writes `skills_clean.parquet`, which step 2 expects at `data/skills_clean.parquet`. Descriptions in the CSV come from public repositories and stay under each repo's license.
+The scripts read and write under `data/` relative to the working directory and need `duckdb`, `pandas`, `pyarrow`, `scikit-learn` and `numpy`. Step 1 writes `skills_clean.parquet`, which step 2 expects at `data/skills_clean.parquet`. Descriptions in the CSV come from public repositories and stay under each repo's license.
 
 ## Phase 2: first agent runs (groups A, B, C)
 
