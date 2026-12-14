@@ -121,6 +121,23 @@ Accuracy when the agent did load a skill (correct / (correct + wrong)):
 | B | 142/142 = 100% | 74/77 = 96% |
 | C | 138/141 = 98% | 60/62 = 97% |
 
+### Reproducing Table 3
+
+Each row corresponds to one results CSV. Run `scripts/metrics.py` on the file below to reproduce the pass@k and pass^k columns:
+
+| Row | CSV | Command |
+|---|---|---|
+| A — Codex / GPT-5.6 Terra | `results/A_codex.csv` | `python scripts/metrics.py results/A_codex.csv` |
+| B — Codex / GPT-5.6 Terra | `results/B_codex.csv` | `python scripts/metrics.py results/B_codex.csv` |
+| C — Codex / GPT-5.6 Terra | `results/C_codex.csv` | `python scripts/metrics.py results/C_codex.csv` |
+| A — opencode / Qwen3 Coder Next | `results/A_qwen.csv` | `python scripts/metrics.py results/A_qwen.csv` |
+| B — opencode / Qwen3 Coder Next | `results/B_qwen.csv` | `python scripts/metrics.py results/B_qwen.csv` |
+| C — opencode / Qwen3 Coder Next | `results/C_qwen.csv` | `python scripts/metrics.py results/C_qwen.csv` |
+
+The Correct / No skill / Wrong / Error counts come from the `outcome` column in each CSV.
+
+**95 % confidence intervals:** <!-- TODO: add bootstrap seed, number of resamples, and percentile rule (e.g. `np.percentile(boot_samples, [2.5, 97.5])`), or link the script / notebook cell that generates them. -->
+
 The Codex run took about 15M input tokens (mostly cached) and 124K output tokens for 432 trials. Three group A trials timed out on the first pass and were rerun with `--retry-errors`, and all three came back `no_skill`.
 
 ### Reading the Codex results
