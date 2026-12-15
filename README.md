@@ -84,9 +84,10 @@ The 200 skills come from 146 repos.
 - `scripts/run_opencode.py GROUP N OUT.csv`: run a group's golden requests on opencode (set `OPENCODE_MODEL`, and `OPENROUTER_API_KEY` for OpenRouter models). `notebooks/run_opencode.ipynb` is the same runner in a notebook.
 - `scripts/run_codex.py GROUP N OUT.csv [--limit K] [--retry-errors] [--workers W]`: the same run on Codex CLI (set `CODEX_MODEL` and `CODEX_EFFORT`; defaults `gpt-5.6-terra`, `medium`). If the account hits its usage limit, it stops and marks the remaining trials `error`, so `--retry-errors` resumes the run. `notebooks/run_codex.ipynb` is the same runner in a notebook. It saves each trial as it finishes, resumes from the CSV, and writes a Codex vs. Qwen table to `results/summary_codex_vs_qwen.csv`.
 - `scripts/metrics.py RESULTS.csv`: pass@k and pass^k from a results file.
+- `scripts/compare_groups.py`: pairwise Fisher's exact test on wrong-pick counts between groups A, B and C (Codex). Requires `scipy`.
 - `results/A_qwen.csv`, `B_qwen.csv`, `C_qwen.csv`, `results/A_codex.csv`, `B_codex.csv`, `C_codex.csv`: per-trial results.
 
-The scripts read and write under `data/` relative to the working directory and need `duckdb`, `pandas`, `pyarrow`, `scikit-learn` and `numpy`. Step 1 writes `skills_clean.parquet`, which step 2 expects at `data/skills_clean.parquet`. Descriptions in the CSV come from public repositories and stay under each repo's license.
+The scripts read and write under `data/` relative to the working directory and need `duckdb`, `pandas`, `pyarrow`, `scikit-learn`, `numpy` and `scipy`. Step 1 writes `skills_clean.parquet`, which step 2 expects at `data/skills_clean.parquet`. Descriptions in the CSV come from public repositories and stay under each repo's license.
 
 ## Phase 2: first agent runs (groups A, B, C)
 
