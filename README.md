@@ -150,7 +150,7 @@ The Codex run took about 15M input tokens (mostly cached) and 124K output tokens
   - `ssl-certificate-checker` → `certificate-monitoring` (1).
 - **The pass@k / pass^k gap now reflects confusion.** In A, pass@3 is 0.958 but pass^3 is 0.833: Codex can usually find the right skill but does not pick it every time when a rival is installed. B and C have much smaller gaps.
 - **B has no confusion.** Siblings from one repo do different jobs, and Codex made no wrong picks. Cluster B7, which Qwen always skipped, was 10/12 on Codex.
-- **C's only wrong picks are one request.** `rag` → `pilot` happened in all 3 trials of a single request, so it is a consistent misreading, not noise. The request should be checked for ambiguity. The 3 skipped trials are all in cluster C4.
+- **C's only wrong picks span two requests in cluster C2.** `rag` → `pilot` happened in 2 trials of request C-C2-013 and 1 trial of C-C2-014. The 3 skipped trials are all in cluster C4.
 
 ### Codex vs. Qwen
 
@@ -184,4 +184,4 @@ These are hypotheses from the numbers, not tested explanations.
 1. Hand-review the golden requests per group (`docs/golden-review/`) and swap out weak clusters, then rerun.
 2. Run one model in both harnesses (for example Qwen in Codex, or a GPT model in opencode) to separate the model effect from the harness effect.
 3. Test whether non-stub skill bodies, or asking the agent to name the skill it would use, change the skipping rate.
-4. Reduce cost per run (the Qwen runs cost roughly $0.6-0.7 per 144 trials).
+4. Reduce cost per run (the three Qwen groups cost roughly $10 in total).
